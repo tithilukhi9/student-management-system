@@ -1,31 +1,31 @@
-name: student management CI/CD pipeline
+name: student Management CI/CD
 
-on:
+"on":
   push:
-    branches: [ "main" ]
+    branches:
+      - main
   pull_request:
-    branches: [ "main" ]
+    branches:
+      - main
 
 jobs:
-  php-testing:
-  name: PHP Code Testing
-  runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-latest
 
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
 
-  steps:
-  - name: Get Source Code
-  - uses: actions/checkout@v4
-  
-  - name: Setup PHP
-    uses: shivammathur/setup-php@v4
-    width:
-      php-version: '8.2'
-      
-  - name: Check PHP Syntax
-    run: 
-      find . -type f -name "*.php" -not -path "./vender/*"-print0 | xargs -0 -r -n1 php -1
-      
-    - name: Pipeline Success
-      run: echo "Library Management System PHP testing completed successfully!"
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+
+      - name: Check PHP Syntax
+        run: |
+          find . -type f -name "*.php" -not -path "./vendor/*" -print0 | xargs -0 -r -n1 php -l
+
+      - name: Success Message
+        run: echo "Library Management System CI Pipeline Successful"
 
   
