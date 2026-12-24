@@ -1,0 +1,25 @@
+name: Student Management CI
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get project files
+        uses: actions/checkout@v4
+
+      - name: Install PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+
+      - name: Check PHP files
+        run: |
+          find . -type f -name "*.php" \
+          -not -path "./vendor/*" \
+          -print0 | xargs -0 -r -n1 php -l
