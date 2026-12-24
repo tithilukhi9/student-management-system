@@ -1,0 +1,31 @@
+name: student management CI/CD pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  php-testing:
+  name: PHP Code Testing
+  runs-on: ubuntu-latest
+
+
+  steps:
+  - name: Get Source Code
+  - uses: actions/checkout@v4
+  
+  - name: Setup PHP
+    uses: shivammathur/setup-php@v4
+    width:
+      php-version: '8.2'
+      
+  - name: Check PHP Syntax
+    run: 
+      find . -type f -name "*.php" -not -path "./vender/*"-print0 | xargs -0 -r -n1 php -1
+      
+    - name: Pipeline Success
+      run: echo "Library Management System PHP testing completed successfully!"
+
+  
