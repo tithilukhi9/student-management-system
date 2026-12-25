@@ -1,8 +1,3 @@
-CREATE DATABASE IF NOT EXISTS student_management
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-USE student_management;
-
 CREATE TABLE IF NOT EXISTS users (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     name VARCHAR(120) NOT NULL,

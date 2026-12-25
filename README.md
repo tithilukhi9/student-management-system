@@ -63,7 +63,7 @@ student-management-system/
 1. Install a PHP 8.1+ web stack such as XAMPP, WampServer, or Laragon. Ensure PHP has `pdo_mysql` and `mbstring` enabled.
 2. Put this project folder under the local web server's document root (for example, `htdocs` in XAMPP).
 3. Start Apache and MySQL.
-4. Open phpMyAdmin and import [`database/student_management.sql`](database/student_management.sql).
+4. In phpMyAdmin, create a database named `student_management`, select it, then import [`database/student_management.sql`](database/student_management.sql).
 5. Copy `config/local.example.php` to `config/local.php`. Set the database host, database name, username, and password for your local MySQL installation. `local.php` is git-ignored:
 
    ```php
@@ -90,7 +90,7 @@ student-management-system/
 
 ### Database setup and relationships
 
-The SQL creates the `student_management` database and seven InnoDB tables: `users`, `students`, `teachers`, `courses`, `enrollments`, `attendance`, and `results`. Each student/teacher profile is linked to one user account. Courses can be assigned to a teacher; enrollment links students to courses. Attendance and results belong to an enrolled student and course. Deleting a user or course follows the foreign-key rules in the SQL (teacher deletion leaves a course unassigned).
+Select or create a database before importing the SQL. The script creates seven InnoDB tables: `users`, `students`, `teachers`, `courses`, `enrollments`, `attendance`, and `results`. Each student/teacher profile is linked to one user account. Courses can be assigned to a teacher; enrollment links students to courses. Attendance and results belong to an enrolled student and course. Deleting a user or course follows the foreign-key rules in the SQL (teacher deletion leaves a course unassigned).
 
 The script uses `CREATE TABLE IF NOT EXISTS` and `INSERT IGNORE` for its demo seed, so importing it again does not intentionally drop tables or replace rows. It is an initial setup script, **not a schema migration tool**. Back up production data and make schema changes deliberately.
 
@@ -98,7 +98,7 @@ The script uses `CREATE TABLE IF NOT EXISTS` and `INSERT IGNORE` for its demo se
 
 1. Select the database in phpMyAdmin. If it does not exist, create it first.
 2. Choose **Import**, select `database/student_management.sql`, keep the SQL format, and click **Import/Go**.
-3. Confirm the seven tables appear. If your hosting panel created a database with a provider prefix, select that database and adjust the SQL's `CREATE DATABASE`/`USE` lines as described below; do not expect FTP deployment to create or update a database.
+3. Confirm the seven tables appear. The SQL does not create or select a database; choose the target database in phpMyAdmin before importing. Do not expect FTP deployment to create or update a database.
 
 ## GitHub and CI/CD
 
@@ -127,8 +127,7 @@ The workflow deploys files only. Database creation, SQL import, credentials, and
 1. Sign in to InfinityFree and open the hosting account's control panel.
 2. Open **MySQL Databases** and create a database plus a database user/password if the panel provides separate controls.
 3. Copy the exact **database name**, **MySQL hostname**, **username**, and **password** shown by InfinityFree. Names often include an account prefix; do not use `localhost` unless the panel explicitly lists it.
-4. Open the database's phpMyAdmin link from the hosting panel and import `database/student_management.sql`.
-5. If the supplied database name has a prefix, edit both the `CREATE DATABASE` and `USE` names to the exact account database name. If the host has already created the database and does not allow database creation, remove the `CREATE DATABASE` line; if phpMyAdmin is already scoped to that database, you can also remove the `USE` line. The table definitions and seed remain unchanged.
+4. Open the database's phpMyAdmin link from the hosting panel, select the database created in the control panel, and import `database/student_management.sql`. The SQL contains no `CREATE DATABASE` or `USE` statement, so it does not require database-creation privileges or a hard-coded database name.
 
 ### 2. Configure the web application
 
@@ -165,6 +164,7 @@ FTP is not encrypted in transit on every shared-host configuration. Use only the
 | Problem | What to check |
 |---|---|
 | `Database settings are missing` | Create `config/local.php` on the server or set all four `DB_*` values. Ensure the file returns an array. |
+| `Unknown column 'name' in 'SELECT'` on login | The hosted `users` table is older than the application schema. Back up the database, select the correct database in phpMyAdmin, and run `SHOW COLUMNS FROM users;`. If it has no name column and no existing column containing users' names, run `ALTER TABLE users ADD COLUMN name VARCHAR(120) NOT NULL DEFAULT '';`. If it has a populated `full_name` column instead, rename it with `ALTER TABLE users CHANGE full_name name VARCHAR(120) NOT NULL;` (adjust the old column name if needed). Then fill in any blank names. Re-importing `student_management.sql` does not update existing tables because it uses `CREATE TABLE IF NOT EXISTS`. |
 | `Call to undefined function current_user()` | The deployed `includes/auth.php` is missing or out of sync with `login.php`. Upload the project's `includes/auth.php` to the website's `htdocs/includes/` directory, overwriting the old copy, and make sure `login.php` and `includes/` are in the same deployed project root. If the matching file is already present, clear/restart PHP OPcache if your host provides that option. |
 | `SQLSTATE[HY000] [2002]` / connection refused | Use the exact MySQL hostname supplied by InfinityFree; it is often not `localhost`. |
 | `Access denied` / unknown database | Copy the prefixed database name, username, and password exactly. Import into the selected database. |
