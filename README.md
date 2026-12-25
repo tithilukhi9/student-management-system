@@ -165,6 +165,7 @@ FTP is not encrypted in transit on every shared-host configuration. Use only the
 | Problem | What to check |
 |---|---|
 | `Database settings are missing` | Create `config/local.php` on the server or set all four `DB_*` values. Ensure the file returns an array. |
+| `Call to undefined function current_user()` | The deployed `includes/auth.php` is missing or out of sync with `login.php`. Upload the project's `includes/auth.php` to the website's `htdocs/includes/` directory, overwriting the old copy, and make sure `login.php` and `includes/` are in the same deployed project root. If the matching file is already present, clear/restart PHP OPcache if your host provides that option. |
 | `SQLSTATE[HY000] [2002]` / connection refused | Use the exact MySQL hostname supplied by InfinityFree; it is often not `localhost`. |
 | `Access denied` / unknown database | Copy the prefixed database name, username, and password exactly. Import into the selected database. |
 | Login says details were not recognized | Confirm the sample SQL was imported and the account is active. Demo password is lowercase `password`; change it after first sign-in. |
