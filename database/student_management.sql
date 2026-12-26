@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS users (
+CREATE TABLE IF NOT EXISTS users1 (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     name VARCHAR(120) NOT NULL,
     email VARCHAR(190) NOT NULL,
@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS teachers (
     PRIMARY KEY (id),
     UNIQUE KEY uq_teachers_user (user_id),
     UNIQUE KEY uq_teachers_employee_number (employee_number),
-    CONSTRAINT fk_teachers_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    CONSTRAINT fk_teachers_user FOREIGN KEY (user_id) REFERENCES users1 (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS students (
