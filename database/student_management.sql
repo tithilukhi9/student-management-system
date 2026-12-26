@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS students (
     PRIMARY KEY (id),
     UNIQUE KEY uq_students_user (user_id),
     UNIQUE KEY uq_students_number (student_number),
-    CONSTRAINT fk_students_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    CONSTRAINT fk_students_user FOREIGN KEY (user_id) REFERENCES users1 (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS courses (
@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS attendance (
     KEY idx_attendance_course_date (course_id, attendance_date),
     CONSTRAINT fk_attendance_course FOREIGN KEY (course_id) REFERENCES courses (id) ON DELETE CASCADE,
     CONSTRAINT fk_attendance_student FOREIGN KEY (student_id) REFERENCES students (id) ON DELETE CASCADE,
-    CONSTRAINT fk_attendance_marker FOREIGN KEY (marked_by) REFERENCES users (id) ON DELETE SET NULL
+    CONSTRAINT fk_attendance_marker FOREIGN KEY (marked_by) REFERENCES users1 (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS results (
@@ -93,13 +93,13 @@ CREATE TABLE IF NOT EXISTS results (
     KEY idx_results_course_date (course_id, exam_date),
     CONSTRAINT fk_results_course FOREIGN KEY (course_id) REFERENCES courses (id) ON DELETE CASCADE,
     CONSTRAINT fk_results_student FOREIGN KEY (student_id) REFERENCES students (id) ON DELETE CASCADE,
-    CONSTRAINT fk_results_entered_by FOREIGN KEY (entered_by) REFERENCES users (id) ON DELETE SET NULL,
+    CONSTRAINT fk_results_entered_by FOREIGN KEY (entered_by) REFERENCES users1 (id) ON DELETE SET NULL,
     CONSTRAINT chk_results_marks CHECK (marks >= 0 AND max_marks > 0 AND marks <= max_marks)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Demo password for all three accounts: password (change it immediately).
 -- The hash is a bcrypt hash created by password_hash().
-INSERT IGNORE INTO users (id, name, email, password_hash, role) VALUES
+INSERT IGNORE INTO users1 (id, name, email, password_hash, role) VALUES
 (1, 'Avery Admin', 'admin@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin'),
 (2, 'Jordan Teacher', 'teacher@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'teacher'),
 (3, 'Taylor Student', 'student@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'student');
